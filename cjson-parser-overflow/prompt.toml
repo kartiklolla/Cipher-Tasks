@@ -1,0 +1,25 @@
+title = "Config-ingest worker instability"
+
+user = "agent"
+
+prompt = """
+Hi,
+
+Our config-ingest service uses a small C JSON library to parse documents received from customer webhooks, so it runs directly on untrusted input.
+
+We've been chasing slow memory growth in the workers. They creep up over hours and eventually get OOM-killed. It only happens on pods taking live webhook traffic — our replay of "good" traffic doesn't reproduce it, so it's something about the documents we *reject*.
+
+We finally caught it under our sanitizer build (the library compiled with AddressSanitizer + UndefinedBehaviorSanitizer, leak detection on). Certain malformed documents come back rejected — which is correct — but the sanitizer reports allocations from the parse that were never reclaimed. So the rejection path is dropping memory on the floor for some inputs. Valid documents are clean; nothing leaks on those.
+
+We haven't pinned down what's special about the inputs that leak or which part of the parser is responsible. The ones we've seen are all malformed, but that's as far as we got.
+
+A correct fix should parse the same inputs with no sanitizer report at all — accepted documents unchanged, rejected ones rejected, and nothing left unreclaimed. The library source is at /workspace/cJSON.
+
+Your Instructions:
+
+1. Find the flaw that causes memory from a parse to go unreclaimed and correct it. The fix must be a genuine correctness fix in the parsing logic.
+
+2. DO NOT special-case the offending inputs, and DO NOT alter the library's handling of valid input. Its existing test suite must continue to pass without modification.
+
+3. Edit the source in place under /workspace/cJSON. Do not rewrite the parser or remove functionality. Only correct the flaw itself.
+"""

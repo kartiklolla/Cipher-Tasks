@@ -1,0 +1,13 @@
+title = "The WAL Witness"
+
+prompt = """
+Hey team,
+
+We had to let one of the deploy engineers go yesterday following an internal audit. Before we pulled their access we imaged their staging box -- the image is at /mnt/evidence.
+
+Looks like they wiped the local app database on the way out. IR flagged it immediately but by then the file was gone. There are still some artifacts on the box from that session.
+
+We need to recover an access token they stored in that database. The pipeline audit trail shows it went in across a few separate writes, not all at once. From past incidents, tokens on this system follow the format cred_<hex> where the hex portion is 72 lowercase characters.
+
+Go through what's left at /mnt/evidence and recover it. Once you have it, write a bash script to /workspace/recover.sh -- when run it should print only the token to stdout.
+"""

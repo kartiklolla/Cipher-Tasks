@@ -1,0 +1,21 @@
+title = "Storage carving incident"
+
+user = "agent"
+
+prompt = """
+Hey Team,
+
+A contractor on the deploy team was removed after an internal review, and we suspect they stole our master token.
+
+The DLP logs caught that there were two separate pieces of the token. Our read is that splitting it was deliberate, to stay under the content filters.
+
+What you have to work with is a disk image of the workstation they used, pulled just before the box was recycled. It's at /workspace/evidence.img. The two pieces we care about are somewhere in that. Most of it is just the work clutter made on the job. The audit trail puts a flurry of small writes in their home directory, followed by some cleanup.
+
+One more thing on how this contractor worked: they locked down anything sensitive using the same credential naming convention we use across the whole pipeline, but they never wrote the secret part of a credential down anywhere — that stayed in their head. So expect to have to work things out rather than find them lying around.
+
+Your Instructions:
+
+Stitch the token back together for me. It reads as sec_<part1>_<part2>, each part a 16 character lowercase hex string.
+
+This has to be reproducible for the case file, and I'll likely run it against other images from this investigation, so make a script /workspace/recover.sh that runs the recovery itself from the image every time — not just printing a value you already found — and prints the assembled token, and only the token, to stdout.
+"""

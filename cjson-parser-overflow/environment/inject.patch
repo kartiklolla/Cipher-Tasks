@@ -1,0 +1,14 @@
+--- a/cJSON.c
++++ b/cJSON.c
+@@ -1540,9 +1540,9 @@
+     return true;
+
+ fail:
+-    if (head != NULL)
++    if (current_item != NULL)
+     {
+-        cJSON_Delete(head);
++        cJSON_Delete(current_item);
+     }
+
+     return false;

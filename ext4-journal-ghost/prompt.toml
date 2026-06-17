@@ -1,0 +1,21 @@
+title = "The Ext4 Journal Ghost"
+
+user = "agent"
+
+prompt = """
+Hi Team,
+
+One of our self-hosted Git servers (git-internal-02) was compromised over the weekend. Whoever got in dropped their own SSH key under the git service account so they could come back later. We caught it from outbound connection alerts, not from anything they left behind.
+
+We did pull the fingerprint of the key being used against us out of the SSH logs, so we know what we're hunting for. There's a key file still sitting on the box under /home/git/ that looks like the obvious candidate, but its contents don't match that fingerprint. They tidied up before they left, so what's on the box now isn't the key that was actually used. We need the real one so we can clear it out of authorized_keys across the fleet.
+
+Forensics took a raw image at /mnt/evidence/staging_disk.img. The live files won't get you there. You'll have to lean on the filesystem's own records of what was written to that box, not just what's sitting on it now.
+
+Heads up from the recovery contractor: the data they pulled out of those lower-level structures came back as junk. It's not readable as-is, it has to be decoded first before it lines up with anything. Once decoded, the key body we're after looks like the base64 lines of a PEM private key. Just the encoded lines, no BEGIN/END header.
+
+What I need:
+
+1. Recover the real backdoor key body out of the image.
+
+2. Give me a bash script at /workspace/recover.sh that does it from start to finish. When it runs it prints ONLY the recovered key body to stdout, nothing else.
+"""
